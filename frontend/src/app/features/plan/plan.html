@@ -1,0 +1,127 @@
+<section class="plan">
+  <div class="wrap plan__wrap">
+    <div class="progress" role="progressbar" aria-label="Progreso del plan" [attr.aria-valuenow]="step()" aria-valuemin="1" aria-valuemax="4">
+      @for (l of labels; track l; let i = $index) {
+        <div class="progress__step" [class.is-done]="step() > i + 1" [class.is-current]="step() === i + 1">
+          <span class="bar"></span><span class="label">{{ l }}</span>
+        </div>
+      }
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="next()" novalidate>
+      @switch (step()) {
+        @case (1) {
+          <div class="q">
+            <p class="eyebrow">Arma su plan · 1 de 4</p>
+            <h1>¿Cómo se llama tu perro?</h1>
+            <div class="field">
+              <label for="name" class="sr-only">Nombre de tu perro</label>
+              <input id="name" class="big" formControlName="name" placeholder="Ej. Toby" autocomplete="off" [attr.aria-invalid]="touchedInvalid('name')" />
+              @if (touchedInvalid('name')) { <p class="error">Escribe su nombre para continuar.</p> }
+            </div>
+          </div>
+        }
+        @case (2) {
+          <div class="q">
+            <p class="eyebrow">2 de 4</p>
+            <h1>¿Qué edad y raza tiene {{ dogName() }}?</h1>
+            <div class="grid2">
+              <div class="field">
+                <label for="ageYears">Años</label>
+                <input id="ageYears" type="number" inputmode="numeric" min="0" max="20" formControlName="ageYears" />
+              </div>
+              <div class="field">
+                <label for="ageMonths">Meses</label>
+                <input id="ageMonths" type="number" inputmode="numeric" min="0" max="11" formControlName="ageMonths" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="breed">Raza</label>
+              <select id="breed" formControlName="breed" [attr.aria-invalid]="touchedInvalid('breed')">
+                <option value="" disabled>Elige su raza o tamaño</option>
+                @for (b of breeds; track b.name) { <option [value]="b.name">{{ b.name }}</option> }
+              </select>
+              @if (touchedInvalid('breed')) { <p class="error">Elige su raza o un mestizo según su tamaño.</p> }
+            </div>
+          </div>
+        }
+        @case (3) {
+          <div class="q">
+            <p class="eyebrow">3 de 4</p>
+            <h1>Su cuerpo y su rutina</h1>
+            <div class="field">
+              <label for="weightKg">Peso actual (kg)</label>
+              <input id="weightKg" type="number" inputmode="decimal" min="1" max="90" step="0.5" formControlName="weightKg" [attr.aria-invalid]="touchedInvalid('weightKg')" />
+              @if (touchedInvalid('weightKg')) { <p class="error">Indica un peso entre 1 y 90 kg.</p> }
+            </div>
+            <fieldset class="field">
+              <legend>¿Cómo lo ves?</legend>
+              <div class="options">
+                @for (c of conditions; track c.id) {
+                  <label class="option"><input type="radio" formControlName="condition" [value]="c.id" /><span>{{ c.label }}</span></label>
+                }
+              </div>
+            </fieldset>
+            <fieldset class="field">
+              <legend>Nivel de actividad</legend>
+              <div class="options">
+                @for (a of activities; track a.id) {
+                  <label class="option" [title]="a.hint"><input type="radio" formControlName="activity" [value]="a.id" /><span>{{ a.label }}</span></label>
+                }
+              </div>
+            </fieldset>
+            <fieldset class="field">
+              <legend>¿Qué prefieres darle?</legend>
+              <div class="options">
+                @for (t of foodTypes; track t) {
+                  <label class="option"><input type="radio" formControlName="foodType" [value]="t" /><span>{{ typeLabel[t] }}</span></label>
+                }
+              </div>
+            </fieldset>
+            <label class="check"><input type="checkbox" formControlName="sterilised" /> Está esterilizado/a</label>
+          </div>
+        }
+        @case (4) {
+          @if (result(); as r) {
+            <div class="result" aria-live="polite">
+              <div class="result__bag"><app-bag [product]="r.product" /></div>
+              <div>
+                <p class="eyebrow">El plan de {{ dogName() }}</p>
+                <h1>{{ r.product.name }}</h1>
+                <p class="lede">{{ r.product.tagline }}. Recomendado para un perro {{ r.stage }} de raza {{ value().breed?.toLowerCase() }}.</p>
+                <dl class="stats">
+                  <div><dt>Porción diaria</dt><dd>{{ r.gramsPerDay }} g</dd></div>
+                  <div><dt>Energía</dt><dd>{{ r.kcalPerDay }} kcal</dd></div>
+                  <div><dt>Bolsa sugerida</dt><dd>{{ r.presentation.label }}</dd></div>
+                  <div><dt>Le dura</dt><dd>{{ r.daysPerBag }} días</dd></div>
+                </dl>
+                <div class="offer">
+                  <p>Entrega cada <strong>{{ r.everyWeeks }} semanas</strong> · <strong class="price">{{ r.pricePerDay | soles }}</strong> al día</p>
+                  <p class="offer__price">
+                    <span class="strike price">{{ r.presentation.price | soles }}</span>
+                    <strong class="price">{{ r.presentation.price * (1 - off) | soles }}</strong>
+                    <span class="chip chip--cta">−50 % primera caja</span>
+                  </p>
+                </div>
+                <div class="actions">
+                  <button type="button" class="btn btn--cta" (click)="subscribe()">Suscribirme con 50 % <span class="arrow" aria-hidden="true">→</span></button>
+                  <a class="link" [routerLink]="['/catalogo', r.product.slug]">Ver la receta <span class="arrow" aria-hidden="true">→</span></a>
+                </div>
+                <p class="note">Cálculo referencial según peso, edad y actividad. Consulta siempre con tu veterinario.</p>
+              </div>
+            </div>
+          }
+        }
+      }
+
+      @if (step() < 4) {
+        <div class="nav-row">
+          @if (step() > 1) { <button type="button" class="btn btn--ghost" (click)="back()">Atrás</button> }
+          <button type="submit" class="btn">{{ step() === 3 ? 'Ver su plan' : 'Continuar' }} <span class="arrow" aria-hidden="true">→</span></button>
+        </div>
+      } @else {
+        <button type="button" class="restart" (click)="step.set(1)">Empezar con otro perro</button>
+      }
+    </form>
+  </div>
+</section>

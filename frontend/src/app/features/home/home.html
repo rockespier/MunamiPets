@@ -1,0 +1,203 @@
+<!-- 1. Hero -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <div class="hero__text">
+      <span class="chip chip--cta">Delivery en Lima y envíos a provincias</span>
+      <h1 id="hero-title">Comida real para tu perro, en la porción exacta.</h1>
+      <p class="lede">Te recomendamos el alimento según su edad, raza y peso, y te lo llevamos antes de que se acabe.</p>
+      <div class="hero__actions">
+        <a routerLink="/plan" class="btn btn--cta">Armar su plan con 50 % <span class="arrow" aria-hidden="true">→</span></a>
+        <a routerLink="/catalogo" class="btn btn--ghost">Ver alimentos</a>
+      </div>
+      <dl class="hero__facts">
+        <div><dt>1.º</dt><dd>ingrediente: carne fresca</dd></div>
+        <div><dt>0</dt><dd>conservantes artificiales</dd></div>
+        <div><dt>24 h</dt><dd>delivery en Lima</dd></div>
+      </dl>
+    </div>
+    <div class="hero__media">
+      <div class="frame hero__photo">
+        <img [src]="photos.hero.src" [attr.srcset]="photos.hero.srcset" sizes="(max-width: 900px) 100vw, 50vw"
+          [width]="photos.hero.width" [height]="photos.hero.height" [alt]="photos.hero.alt" fetchpriority="high" />
+      </div>
+      <app-bag class="hero__bag" [product]="heroBag" />
+      <p class="hero__badge"><strong>Su porción</strong>, calculada al gramo</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Según su edad -->
+<section class="section section--alt" aria-labelledby="edad-title">
+  <div class="wrap">
+    <div class="head-row">
+      <div>
+        <p class="eyebrow">Según su edad</p>
+        <h2 id="edad-title">Cada etapa come distinto</h2>
+      </div>
+      <p>Un cachorro necesita el doble de energía por kilo que un adulto. Elige su etapa y te mostramos lo que le toca.</p>
+    </div>
+    <ul class="stages">
+      @for (s of stages; track s.id) {
+        <li>
+          <a class="stage" routerLink="/catalogo" [queryParams]="{ etapa: s.id }">
+            <div class="frame stage__img">
+              <img [src]="s.photo.src" [attr.srcset]="s.photo.srcset" sizes="(max-width: 760px) 100vw, 400px"
+                [width]="s.photo.width" [height]="s.photo.height" [alt]="s.photo.alt" loading="lazy" />
+            </div>
+            <div class="stage__body">
+              <div>
+                <h3>{{ s.title }}</h3>
+                <p>{{ s.range }} · {{ s.text }}</p>
+              </div>
+              <span class="stage__go" aria-hidden="true">→</span>
+            </div>
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<!-- 3. Cómo funciona -->
+<section id="como-funciona" class="section" aria-labelledby="como-title">
+  <div class="wrap how">
+    <div class="how__text">
+      <p class="eyebrow">Cómo funciona</p>
+      <h2 id="como-title">Su plan de alimentación en tres pasos</h2>
+      <ol class="how__steps">
+        @for (s of steps; track s.title; let i = $index) {
+          <li>
+            <span class="how__num" aria-hidden="true">{{ i + 1 }}</span>
+            <div><h3>{{ s.title }}</h3><p>{{ s.text }}</p></div>
+          </li>
+        }
+      </ol>
+      <a routerLink="/plan" class="btn btn--cta">Empezar ahora <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+    <div class="frame frame--zoom how__img">
+      <img [src]="photos.owner.src" [attr.srcset]="photos.owner.srcset" sizes="(max-width: 900px) 100vw, 40vw"
+        [width]="photos.owner.width" [height]="photos.owner.height" [alt]="photos.owner.alt" loading="lazy" />
+    </div>
+  </div>
+</section>
+
+<!-- 4. Nuestras líneas -->
+<section class="section section--alt" aria-labelledby="lineas-title">
+  <div class="wrap">
+    <div class="head-row">
+      <div>
+        <p class="eyebrow">Nuestros alimentos</p>
+        <h2 id="lineas-title">Croqueta, fresca o cruda</h2>
+      </div>
+      <a routerLink="/catalogo" class="link">Explorar todos los alimentos <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+    <ul class="lines">
+      @for (l of lines; track l.type) {
+        <li>
+          <a class="line" routerLink="/catalogo" [queryParams]="{ tipo: l.type }">
+            <app-bag class="line__bag" [product]="l.product" />
+            <h3>{{ l.label }}</h3>
+            <p>{{ lineText[l.type] }}</p>
+            <p class="line__meta"><span>{{ l.count }} {{ l.count === 1 ? 'receta' : 'recetas' }}</span> <strong class="price">desde {{ l.from | soles }}</strong></p>
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<!-- 5. Comparativo -->
+<section class="section" aria-labelledby="comp-title">
+  <div class="wrap">
+    <div class="head-row">
+      <div>
+        <p class="eyebrow">La diferencia</p>
+        <h2 id="comp-title">Comida real vs. croqueta tradicional</h2>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead>
+          <tr><th scope="col"><span class="sr-only">Característica</span></th><th scope="col" class="is-us">Munami</th><th scope="col">Croqueta tradicional</th></tr>
+        </thead>
+        <tbody>
+          @for (r of comparison; track r.label) {
+            <tr>
+              <th scope="row">{{ r.label }}</th>
+              <td class="is-us"><span class="tick" aria-hidden="true">✓</span>{{ r.munami }}</td>
+              <td><span class="cross" aria-hidden="true">✕</span>{{ r.other }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Testimonios -->
+<section class="section section--green" aria-labelledby="test-title">
+  <div class="wrap">
+    <div class="head-row">
+      <div>
+        <p class="eyebrow">Entregas felices</p>
+        <h2 id="test-title">Perros que ya comen Munami</h2>
+      </div>
+      <p>Testimonios de ejemplo para la demo: aquí irán las fotos que nos mandan los clientes al recibir su caja.</p>
+    </div>
+    <ul class="testimonials">
+      @for (t of testimonials; track t.dog) {
+        <li>
+          <figure>
+            <div class="frame frame--zoom t__img">
+              <img [src]="t.photo.src" [attr.srcset]="t.photo.srcset" sizes="(max-width: 760px) 100vw, 300px"
+                [width]="t.photo.width" [height]="t.photo.height" [alt]="t.dog + ' recibiendo su pedido'" loading="lazy" />
+            </div>
+            <blockquote>“{{ t.quote }}”</blockquote>
+            <figcaption><strong>{{ t.dog }}</strong> con {{ t.owner }} · {{ t.district }}</figcaption>
+          </figure>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<!-- 7. Garantías + FAQ -->
+<section id="preguntas" class="section" aria-labelledby="faq-title">
+  <div class="wrap">
+    <ul class="guarantees" aria-label="Garantías">
+      @for (g of guarantees; track g.title) {
+        <li>
+          <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M12 2.8 4.5 5.6v5.9c0 4.6 3.1 8.3 7.5 9.7 4.4-1.4 7.5-5.1 7.5-9.7V5.6L12 2.8Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="m8.6 12.2 2.4 2.4 4.6-4.8"/></svg>
+          <h3>{{ g.title }}</h3>
+          <p>{{ g.text }}</p>
+        </li>
+      }
+    </ul>
+    <div class="faq">
+      <h2 id="faq-title">Preguntas frecuentes</h2>
+      <div>
+        @for (f of faqs; track f.q; let first = $first) {
+          <details [open]="first">
+            <summary><span>{{ f.q }}</span><span class="plus" aria-hidden="true"></span></summary>
+            <p>{{ f.a }}</p>
+          </details>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Cierre -->
+<section class="closing" aria-labelledby="close-title">
+  <div class="wrap closing__grid">
+    <div>
+      <h2 id="close-title">Su primera caja con 50 % de descuento</h2>
+      <p>Arma su plan en un minuto. Sin compromiso: pausa o cancela cuando quieras.</p>
+      <a routerLink="/plan" class="btn btn--light">Armar su plan <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+    <div class="frame closing__img">
+      <img [src]="photos.labFemale.src" [attr.srcset]="photos.labFemale.srcset" sizes="(max-width: 900px) 100vw, 40vw"
+        [width]="photos.labFemale.width" [height]="photos.labFemale.height" [alt]="photos.labFemale.alt" loading="lazy" />
+    </div>
+  </div>
+</section>
